@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Layout title="我的博客">
+	<main class="container">
+		<h1>我的博客</h1>
+		<p class="subtitle">记录生活与思考</p>
+
+		<ul class="post-list">
+			{posts.map((post) => (
+				<li class="post-item">
+					<a href={`/blog/${post.id}`} class="post-title">
+						{post.data.title}
+					</a>
+					<time class="post-date">{post.data.pubDate.toLocaleDateString('zh-CN')}</time>
+					<p class="post-desc">{post.data.description}</p>
+					{post.data.tags && (
+						<div class="tags">
+							{post.data.tags.map((tag) => (
+								<span class="tag">{tag}</span>
+							))}
+						</div>
+					)}
+				</li>
+			))}
+		</ul>
+	</main>
+</Layout>
+
+<style>
+	.container {
+		max-width: 720px;
+		margin: 0 auto;
+		padding: 2rem 1.5rem;
+		font-family: system-ui, sans-serif;
+	}
+
+	h1 {
+		margin: 0 0 0.5rem;
+		font-size: 2rem;
+	}
+
+	.subtitle {
+		color: #666;
+		margin: 0 0 2rem;
+	}
+
+	.post-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.post-item {
+		margin-bottom: 1.5rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid #eee;
+	}
+
+	.post-title {
+		font-size: 1.25rem;
+		font-weight: 600;
+		color: #1a1a1a;
+		text-decoration: none;
+	}
+
+	.post-title:hover {
+		color: #4f46e5;
+	}
+
+	.post-date {
+		display: block;
+		color: #888;
+		font-size: 0.875rem;
+		margin: 0.25rem 0 0.5rem;
+	}
+
+	.post-desc {
+		margin: 0;
+		color: #444;
+		line-height: 1.6;
+	}
+
+	.tags {
+		display: flex;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.tag {
+		font-size: 0.75rem;
+		background: #f3f4f6;
+		color: #555;
+		padding: 0.2rem 0.5rem;
+		border-radius: 4px;
+	}
+</style>
